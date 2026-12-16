@@ -1,0 +1,17 @@
+{
+  "name": "lead-hunter-desktop-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Desktop Agent lokal berbasis Node.js & Playwright untuk AI Social Media Lead Hunter",
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  },
+  "scripts": {
+    "start": "node worker.mjs",
+    "test": "node --test worker.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}

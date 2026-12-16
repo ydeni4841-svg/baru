@@ -1,0 +1,69 @@
+name: CI Build & Verification (Linux)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            agent/package-lock.json
+
+      - name: Install root dependencies (reproducible npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Desktop Agent dependencies (skip Chromium binary in unit CI)
+        working-directory: agent
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - name: TypeScript typecheck (lint)
+        run: npm run lint
+
+      - name: Run unit & API integration tests
+        run: npm test
+
+      - name: Run Desktop Agent unit tests
+        run: npm --prefix agent test
+
+      - name: Syntax-check Desktop Agent & WASM builder
+        run: |
+          node --check agent/worker.mjs
+          node --check scripts/build-wasm.mjs
+
+      - name: Verify WASM zero-native build output
+        run: |
+          npm run build:wasm
+          test -s dist/index.html
+          test -s dist/assets/app.js
+          test -s dist/assets/app.css
+
+      - name: Verify standard Vite production build output
+        run: |
+          npm run build
+          test -s dist/index.html
+          ls -la dist/assets/
+
+      - name: Upload production dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lead-hunter-dist
+          path: dist/
+          retention-days: 14

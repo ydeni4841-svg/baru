@@ -1,0 +1,6 @@
+{
+  "name": "AI Social Media Lead Hunter",
+  "description": "Sistem pencarian, analisis AI, penilaian skor 70%, dan pengelolaan prospek komentar publik lintas platform berbasis Control Plane Web dan Desktop Agent.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
